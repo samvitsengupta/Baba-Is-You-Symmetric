@@ -1,0 +1,572 @@
+fileFormatVersion: 2
+guid: 4debae39022c44800b57812b152c36cd
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6108776153459125266
+    second: PENUP_20260308_050714_0
+  - first:
+      213: -4135376495059915272
+    second: PENUP_20260308_050714_1
+  - first:
+      213: -7372845916204970257
+    second: PENUP_20260308_050714_2
+  - first:
+      213: -2556954497258912310
+    second: PENUP_20260308_050714_3
+  - first:
+      213: -6587471254215515221
+    second: PENUP_20260308_050714_4
+  - first:
+      213: -1814811428907396580
+    second: PENUP_20260308_050714_5
+  - first:
+      213: 2331264554899205232
+    second: PENUP_20260308_050714_6
+  - first:
+      213: -8883280906755703251
+    second: PENUP_20260308_050714_7
+  - first:
+      213: 7466835535371249801
+    second: PENUP_20260308_050714_8
+  - first:
+      213: 8434798693649423458
+    second: PENUP_20260308_050714_9
+  - first:
+      213: 9111302239652473105
+    second: PENUP_20260308_050714_10
+  - first:
+      213: -1552784413180430033
+    second: PENUP_20260308_050714_11
+  - first:
+      213: -2435585090641400939
+    second: PENUP_20260308_050714_12
+  - first:
+      213: 8886273149808966326
+    second: PENUP_20260308_050714_13
+  - first:
+      213: -8987714552608806026
+    second: PENUP_20260308_050714_14
+  - first:
+      213: 4641432331254516562
+    second: PENUP_20260308_050714_15
+  - first:
+      213: 2195996797170441603
+    second: PENUP_20260308_050714_16
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_0
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 887
+        width: 339
+        height: 193
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee311b04474493ba0800000000000000
+      internalID: -6108776153459125266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_1
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 889
+        width: 460
+        height: 163
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fd2477ecf03c96c0800000000000000
+      internalID: -4135376495059915272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_2
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 887
+        width: 339
+        height: 193
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: feec9e4c3b36ea990800000000000000
+      internalID: -7372845916204970257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_3
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 639
+        width: 236
+        height: 221
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac58b0c9e6fd38cd0800000000000000
+      internalID: -2556954497258912310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_4
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 484
+        width: 226
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba32364dbc99494a0800000000000000
+      internalID: -6587471254215515221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_5
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 698
+        width: 124
+        height: 188
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c12d7a5ee9e70d6e0800000000000000
+      internalID: -1814811428907396580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_6
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 541
+        width: 350
+        height: 346
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07ce938d2c05a5020800000000000000
+      internalID: 2331264554899205232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_7
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 484
+        width: 226
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2ef0d8b41f38b480800000000000000
+      internalID: -8883280906755703251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_8
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 698
+        width: 124
+        height: 188
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9882112cb578f9760800000000000000
+      internalID: 7466835535371249801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_9
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 639
+        width: 236
+        height: 221
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26c17eee8bc6e0570800000000000000
+      internalID: 8434798693649423458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_10
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 313
+        width: 172
+        height: 292
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 119e4bbfc19d17e70800000000000000
+      internalID: 9111302239652473105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_11
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 283
+        width: 740
+        height: 347
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f29fd9f9dc6637ae0800000000000000
+      internalID: -1552784413180430033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_12
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 79
+        width: 584
+        height: 315
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59be41ca340133ed0800000000000000
+      internalID: -2435585090641400939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_13
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 313
+        width: 172
+        height: 292
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ba74772952625b70800000000000000
+      internalID: 8886273149808966326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_14
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 30
+        width: 313
+        height: 252
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67ba42dbb39354380800000000000000
+      internalID: -8987714552608806026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_15
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 39
+        width: 144
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25b40792d1ea96040800000000000000
+      internalID: 4641432331254516562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PENUP_20260308_050714_16
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 30
+        width: 313
+        height: 252
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38d5d3fb37fb97e10800000000000000
+      internalID: 2195996797170441603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      PENUP_20260308_050714_0: -6108776153459125266
+      PENUP_20260308_050714_1: -4135376495059915272
+      PENUP_20260308_050714_10: 9111302239652473105
+      PENUP_20260308_050714_11: -1552784413180430033
+      PENUP_20260308_050714_12: -2435585090641400939
+      PENUP_20260308_050714_13: 8886273149808966326
+      PENUP_20260308_050714_14: -8987714552608806026
+      PENUP_20260308_050714_15: 4641432331254516562
+      PENUP_20260308_050714_16: 2195996797170441603
+      PENUP_20260308_050714_2: -7372845916204970257
+      PENUP_20260308_050714_3: -2556954497258912310
+      PENUP_20260308_050714_4: -6587471254215515221
+      PENUP_20260308_050714_5: -1814811428907396580
+      PENUP_20260308_050714_6: 2331264554899205232
+      PENUP_20260308_050714_7: -8883280906755703251
+      PENUP_20260308_050714_8: 7466835535371249801
+      PENUP_20260308_050714_9: 8434798693649423458
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

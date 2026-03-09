@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ca8a077b83f84e4ea3fee8c294c307d, type: 3}
+  m_Name: DefinitionsDB_Level1
+  m_EditorClassIdentifier: Assembly-CSharp::BabaRGS.UnityView.Data.DefinitionsDB
+  objectPrefabs:
+  - Type: 0
+    Prefab: {fileID: 2738510852350902456, guid: 3b25dc9307790470288f2ad4eb68d892, type: 3}
+  - Type: 1
+    Prefab: {fileID: 9210389182486824396, guid: bb3c2641af03842e4a1ee4da20902ba0, type: 3}
+  - Type: 2
+    Prefab: {fileID: 8599756919768295166, guid: 2e0d4dc4d02ea4f64bbb4921a39ea270, type: 3}
+  - Type: 4
+    Prefab: {fileID: 828134159474763571, guid: 18e7a97309cba4458a58fe1d24a43fe4, type: 3}
+  wordPrefabs:
+  - Type: 0
+    Prefab: {fileID: 2134758839158506926, guid: 1d346ea081d354589bd2fa50e7e248f7, type: 3}
+  - Type: 1
+    Prefab: {fileID: 5962465801698921251, guid: d501bbc79a47a4e4dbb1499167cabad9, type: 3}
+  - Type: 7
+    Prefab: {fileID: 7610744295771064981, guid: 3f258f44adf704c13a4cde3578f879d2, type: 3}
+  - Type: 9
+    Prefab: {fileID: 3175051393304853062, guid: 066dfb4d8cc474360a3aacec12d7f953, type: 3}
+  - Type: 2
+    Prefab: {fileID: 6061044225092818349, guid: bcb273596e847490cbce4fdcdc0b0ac2, type: 3}
+  - Type: 4
+    Prefab: {fileID: 1877771636369462751, guid: 114393ee875ec4e518e717c6c17814b7, type: 3}
+  - Type: 8
+    Prefab: {fileID: 4743569105245193541, guid: 3b0b5d255bf9b42b0ab255225fdb448c, type: 3}
