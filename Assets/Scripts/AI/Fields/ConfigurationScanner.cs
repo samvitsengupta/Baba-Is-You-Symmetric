@@ -326,6 +326,7 @@ namespace BabaRGS.AI.Fields
             {
                 var s = sentences[i];
                 float cost = s.Property == WordType.You ? _config.DisruptionYou
+                           : s.Property == WordType.Us  ? _config.DisruptionYou
                            : s.Property == WordType.Win ? _config.DisruptionWin
                            : _config.DisruptionOther;
 

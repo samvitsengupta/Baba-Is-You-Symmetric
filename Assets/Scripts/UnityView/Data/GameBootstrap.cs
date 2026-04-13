@@ -2,6 +2,7 @@
 // Composition root: builds Core simulator, GOAP AI, and wires UnityView components at runtime.
 
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 
@@ -16,9 +17,11 @@ using BabaRGS.AI.Heuristics;
 using BabaRGS.AI.Navigation;
 using BabaRGS.AI.Planning;
 using BabaRGS.AI.RGS;
+using BabaRGS.AI.Rewards;
 
 using BabaRGS.UnityView.CharacterBuilder;
 using BabaRGS.UnityView.DebugUI;
+using BabaRGS.UnityView.Audio;
 using BabaRGS.UnityView.Rendering;
 
 namespace BabaRGS.UnityView.Data
@@ -34,9 +37,14 @@ namespace BabaRGS.UnityView.Data
         [SerializeField] private CustomCharacterRegistry characterRegistry;
         [SerializeField] private CharacterBuilderUI characterBuilderUI;
 
+        [Header("Audio (optional)")]
+        [SerializeField] private AgentTickAudio agentTickAudio;
+        [SerializeField] private BeatMixerUI beatMixerUI;
+
         [Header("Debug / Controls (optional)")]
         [SerializeField] private DebugRulesOverlay debugRulesOverlay;
         [SerializeField] private DebugAIOverlay debugAIOverlay;
+        [SerializeField] private DebugRewardOverlay debugRewardOverlay;
         [SerializeField] private StepControls stepControls;
 
         [Header("Planning (local A* budget)")]
@@ -46,6 +54,9 @@ namespace BabaRGS.UnityView.Data
 
         [Header("Field Config (tweak AI weights here)")]
         [SerializeField] private FieldConfig fieldConfig = FieldConfig.Default();
+
+        [Header("Reward System")]
+        [SerializeField] private RewardWeights rewardWeights = RewardWeights.Default();
 
         public RGSController Rgs { get; private set; }
         public RuleExtractor RuleExtractor { get; private set; }
@@ -95,15 +106,30 @@ namespace BabaRGS.UnityView.Data
                 initial.Grid.Height * initial.Grid.Height);
             var scanner = new ConfigurationScanner(fieldConfig);
 
-            // ---- Agent factory (creates agents on demand when ObjectTypes gain YOU) ----
+            // ---- Reward system ----
+            var boardEvaluator = new BoardEvaluator();
+            var roundTracker = new RoundTracker(boardEvaluator);
+            var oppScanner = new OpportunityScanner(fieldConfig, rewardWeights);
+            var oppScorer = new OpportunityScorer();
+
+            // ---- Agent factory (creates agents on demand when ObjectTypes gain YOU or US) ----
             var factory = new AgentFactory(
                 planner, budget, condExtractor, goapPlanner, goalMapper,
-                nav, scanner, obstacleMap, opportunityField, fieldConfig);
+                nav, scanner, obstacleMap, opportunityField, fieldConfig,
+                oppScorer, roundTracker, rewardWeights);
 
             // ---- RGS controller ----
             Rgs = new RGSController(
                 initial, sim, ruleExtractor, factory,
-                obstacleMap, scanner, opportunityField, dynamicActionGen, reachFilter);
+                obstacleMap, scanner, opportunityField, dynamicActionGen, reachFilter,
+                roundTracker, boardEvaluator,
+                oppScanner, condExtractor, goapPlanner,
+                rewardWeights);
+
+            // ---- Start round 1 ----
+            var initRs = ruleExtractor.Extract(initial);
+            var initRi = RuleIndex.Build(initRs);
+            roundTracker.BeginRound(initial, initRi, 0);
 
             // ---- Wire UnityView components (private [SerializeField] fields) ----
             if (worldViewSync != null)
@@ -127,6 +153,18 @@ namespace BabaRGS.UnityView.Data
                 SetPrivateField(debugAIOverlay, "rgs", Rgs);
                 debugAIOverlay.InjectDiagnostics(condExtractor, ruleExtractor);
             }
+
+            if (debugRewardOverlay != null)
+                SetPrivateField(debugRewardOverlay, "rgs", Rgs);
+
+            if (agentTickAudio != null)
+            {
+                SetPrivateField(agentTickAudio, "rgs", Rgs);
+                agentTickAudio.LateInit();
+            }
+
+            if (beatMixerUI != null)
+                SetPrivateField(beatMixerUI, "rgs", Rgs);
 
             if (stepControls != null)
                 SetPrivateField(stepControls, "rgs", Rgs);

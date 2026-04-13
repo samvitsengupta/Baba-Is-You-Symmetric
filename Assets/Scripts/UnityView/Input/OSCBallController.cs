@@ -34,6 +34,7 @@ namespace BabaRGS.UnityView.Input
         [SerializeField] private float maxSpeed = 8f;
 
         [Header("Ball Visual")]
+        [SerializeField] private GameObject ballPrefab;
         [SerializeField] private float ballRadius = 0.3f;
         [SerializeField] private Color ballColor = Color.cyan;
         [SerializeField] private int circleSegments = 32;
@@ -265,28 +266,35 @@ namespace BabaRGS.UnityView.Input
 
         private void CreateBallVisual()
         {
-            _line = gameObject.AddComponent<LineRenderer>();
-            _line.useWorldSpace = false;
-            _line.loop = true;
-            _line.positionCount = circleSegments;
-            _line.startWidth = 0.05f;
-            _line.endWidth = 0.05f;
-            _line.startColor = ballColor;
-            _line.endColor = ballColor;
-            _line.sortingOrder = 100;
-
-            // Use default sprite material for visibility.
-            _line.material = new Material(Shader.Find("Sprites/Default"));
-            _line.material.color = ballColor;
-
-            float r = ballRadius * gridRenderer.CellSize;
-            for (int i = 0; i < circleSegments; i++)
+            if (ballPrefab != null)
             {
-                float angle = i * (2f * Mathf.PI / circleSegments);
-                _line.SetPosition(i, new Vector3(
-                    Mathf.Cos(angle) * r,
-                    Mathf.Sin(angle) * r,
-                    0f));
+                Instantiate(ballPrefab, transform);
+            }
+            else
+            {
+                // Fallback: draw a circle with LineRenderer.
+                _line = gameObject.AddComponent<LineRenderer>();
+                _line.useWorldSpace = false;
+                _line.loop = true;
+                _line.positionCount = circleSegments;
+                _line.startWidth = 0.05f;
+                _line.endWidth = 0.05f;
+                _line.startColor = ballColor;
+                _line.endColor = ballColor;
+                _line.sortingOrder = 100;
+
+                _line.material = new Material(Shader.Find("Sprites/Default"));
+                _line.material.color = ballColor;
+
+                float r = ballRadius * gridRenderer.CellSize;
+                for (int i = 0; i < circleSegments; i++)
+                {
+                    float angle = i * (2f * Mathf.PI / circleSegments);
+                    _line.SetPosition(i, new Vector3(
+                        Mathf.Cos(angle) * r,
+                        Mathf.Sin(angle) * r,
+                        0f));
+                }
             }
         }
     }

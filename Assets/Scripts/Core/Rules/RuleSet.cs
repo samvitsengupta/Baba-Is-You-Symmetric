@@ -19,7 +19,8 @@ namespace BabaRGS.Core.Rules
         Defeat,
         Float,
         Hot,
-        Melt
+        Melt,
+        Us
     }
 
     public readonly struct Rule

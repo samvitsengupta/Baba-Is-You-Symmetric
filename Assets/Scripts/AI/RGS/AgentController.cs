@@ -21,6 +21,7 @@ using BabaRGS.AI.Heuristics;
 using BabaRGS.AI.Navigation;
 using BabaRGS.AI.Planning;
 using BabaRGS.AI.GOAP;
+using BabaRGS.AI.Rewards;
 
 using Action = BabaRGS.Core.Actions.Action;
 using Direction = BabaRGS.Core.Actions.Direction;
@@ -61,7 +62,8 @@ namespace BabaRGS.AI.RGS
     public sealed class AgentController
     {
         public readonly int AgentId;
-        public readonly ObjectType BoundObjectType;
+        public EntityId YouTileId { get; private set; }
+        public ObjectType BoundObjectType { get; private set; }
         public AgentDebugState DebugState { get; private set; }
 
         private readonly IPlanner _planner;
@@ -76,6 +78,12 @@ namespace BabaRGS.AI.RGS
         private readonly FieldConfig _fieldConfig;
         private readonly WorldConditions _terminalGoal;
 
+        // Reward system (Phase C).
+        public AgentRole Role { get; private set; }
+        private readonly OpportunityScorer _oppScorer;
+        private readonly RoundTracker _roundTracker;
+        private readonly RewardWeights _rewardWeights;
+
         private const int LocalSearchRadius = 3;
 
         // Target persistence: commit to a config for several ticks.
@@ -89,6 +97,7 @@ namespace BabaRGS.AI.RGS
 
         private readonly System.Random _rng = new();
         private readonly DistanceField _pushField = new();
+
         private CellCoord? _lastNavTarget;
 
         // Oscillation detection: position ring buffer.
@@ -105,8 +114,16 @@ namespace BabaRGS.AI.RGS
 
         private string LogTag => $"[Agent:{AgentId}:{BoundObjectType}]";
 
+        public void UpdateBinding(ObjectType newType, AgentRole role, EntityId tileId)
+        {
+            BoundObjectType = newType;
+            Role = role;
+            YouTileId = tileId;
+        }
+
         public AgentController(
             int agentId,
+            EntityId youTileId,
             ObjectType boundObjectType,
             IPlanner planner,
             PlanningBudget budget,
@@ -117,9 +134,14 @@ namespace BabaRGS.AI.RGS
             ConfigurationScanner scanner,
             ObstacleMap obstacleMap,
             SentenceOpportunityField opportunityField,
-            FieldConfig fieldConfig)
+            FieldConfig fieldConfig,
+            AgentRole role,
+            OpportunityScorer oppScorer,
+            RoundTracker roundTracker,
+            RewardWeights rewardWeights)
         {
             AgentId = agentId;
+            YouTileId = youTileId;
             BoundObjectType = boundObjectType;
             _planner = planner;
             _budget = budget;
@@ -132,17 +154,24 @@ namespace BabaRGS.AI.RGS
             _opportunityField = opportunityField;
             _fieldConfig = fieldConfig;
             _terminalGoal = WorldConditions.From(WorldFact.YouOnWinCell);
+            Role = role;
+            _oppScorer = oppScorer;
+            _roundTracker = roundTracker;
+            _rewardWeights = rewardWeights;
         }
 
         public Proposal MakeProposal(
             WorldState state, RuleIndex rules, WorldSimulator sim,
-            IReadOnlyList<SymbolicAction> viableActions)
+            IReadOnlyList<SymbolicAction> viableActions,
+            IReadOnlyList<RewardOpportunity> opportunities = null,
+            IReadOnlyList<CellCoord> otherAgentPositions = null,
+            RewardDensityField rewardDensity = null)
         {
             // Clear own entity cost so agent doesn't see itself as an obstacle.
             ClearSelfCost(state, _obstacleMap.CostMap);
             try
             {
-                return MakeProposalInner(state, rules, sim, viableActions);
+                return MakeProposalInner(state, rules, sim, viableActions, opportunities, otherAgentPositions, rewardDensity);
             }
             finally
             {
@@ -152,7 +181,10 @@ namespace BabaRGS.AI.RGS
 
         private Proposal MakeProposalInner(
             WorldState state, RuleIndex rules, WorldSimulator sim,
-            IReadOnlyList<SymbolicAction> viableActions)
+            IReadOnlyList<SymbolicAction> viableActions,
+            IReadOnlyList<RewardOpportunity> opportunities,
+            IReadOnlyList<CellCoord> otherAgentPositions,
+            RewardDensityField rewardDensity)
         {
             // 1) Find the YOU entity position.
             CellCoord? youPos = FindYouPosition(state, rules);
@@ -186,19 +218,103 @@ namespace BabaRGS.AI.RGS
             if (_oscCooldown > 0)
             {
                 _oscCooldown--;
-                var randomMove = GetRandomWalk(state, youPos.Value);
+                var randomMove = GetFallbackMove(state, youPos.Value, rewardDensity);
                 if (randomMove != null)
                 {
-                    UnityEngine.Debug.Log($"{LogTag} Oscillation cooldown ({_oscCooldown} remaining) — random walk {randomMove.Value.Dir}");
+                    UnityEngine.Debug.Log($"{LogTag} Oscillation cooldown ({_oscCooldown} remaining) — fallback move {randomMove.Value.Dir}");
                     return new Proposal(AgentId, null, -500f,
                         PlanResult.SuccessPlan(new List<Action> { randomMove.Value }, 0, 0));
                 }
             }
 
-            // 2) Run GOAP to get priority overlay.
-            var worldConds = _condExtractor.Extract(state, rules);
-            var goapResult = _goapPlanner.Plan(worldConds, _terminalGoal, viableActions);
-            BuildDesireMap(goapResult);
+            // 2) Build desire map from opportunities (or legacy GOAP fallback).
+            GOAPResult goapResult = default;
+            if (opportunities != null && opportunities.Count > 0 && _oppScorer != null)
+            {
+                var scored = _oppScorer.ScoreAll(
+                    opportunities, Role, youPos.Value, BoundObjectType,
+                    _rewardWeights, _fieldConfig.BoardDiagonal, _roundTracker,
+                    otherAgentPositions);
+
+                // 2b) Dispatch on top-scored opportunity type.
+                if (scored.Count > 0)
+                {
+                    var top = scored[0];
+                    switch (top.opp.Type)
+                    {
+                        case RewardType.TouchWin:
+                        {
+                            _lastNavTarget = null;
+                            var winMove = TryReachTarget(state, rules, sim, youPos.Value, goapResult, top.opp.TargetCell);
+                            if (winMove != null)
+                            {
+                                UnityEngine.Debug.Log($"{LogTag} pos={youPos.Value} | TouchWin (r={top.opp.DynamicReward:F0}) → win={_lastNavTarget} | action={winMove.Value.Dir}");
+                                DebugState = new AgentDebugState { YouPos = youPos, NavTarget = _lastNavTarget };
+                                var winPlan = PlanResult.SuccessPlan(
+                                    new List<Action> { winMove.Value }, expanded: 0, generated: 0);
+                                return new Proposal(AgentId, null, top.opp.DynamicReward, winPlan);
+                            }
+                            break; // Fall through to config scoring.
+                        }
+
+                        case RewardType.PreserveSentence:
+                        {
+                            var preserveAction = ExecutePreserve(state, youPos.Value, top.opp);
+                            _roundTracker.RecordReward(AgentId, _rewardWeights.PreservationBase);
+                            if (preserveAction == null)
+                            {
+                                // Idle: guard position reached.
+                                DebugState = new AgentDebugState { YouPos = youPos, NavTarget = top.opp.TargetCell };
+                                UnityEngine.Debug.Log($"{LogTag} Preserve({top.opp.NounWord} IS {top.opp.PropWord}) → IDLE (guarding)");
+                                return new Proposal(AgentId, null, top.score,
+                                    PlanResult.SuccessPlan(new List<Action>(), 0, 0));
+                            }
+                            UnityEngine.Debug.Log($"{LogTag} Preserve({top.opp.NounWord} IS {top.opp.PropWord}) → {preserveAction.Value.Dir}");
+                            DebugState = new AgentDebugState { YouPos = youPos, NavTarget = top.opp.TargetCell };
+                            return new Proposal(AgentId, null, top.score,
+                                PlanResult.SuccessPlan(new List<Action> { preserveAction.Value }, 0, 0));
+                        }
+
+                        case RewardType.BlockWinApproach:
+                        {
+                            var blockAction = ExecuteBlockWin(state, youPos.Value, top.opp);
+                            if (blockAction == null)
+                            {
+                                DebugState = new AgentDebugState { YouPos = youPos, NavTarget = top.opp.TargetCell };
+                                UnityEngine.Debug.Log($"{LogTag} BlockWin @ {top.opp.TargetCell} → IDLE (blocking)");
+                                return new Proposal(AgentId, null, top.score,
+                                    PlanResult.SuccessPlan(new List<Action>(), 0, 0));
+                            }
+                            UnityEngine.Debug.Log($"{LogTag} BlockWin @ {top.opp.TargetCell} → {blockAction.Value.Dir}");
+                            DebugState = new AgentDebugState { YouPos = youPos, NavTarget = top.opp.TargetCell };
+                            return new Proposal(AgentId, null, top.score,
+                                PlanResult.SuccessPlan(new List<Action> { blockAction.Value }, 0, 0));
+                        }
+
+                        case RewardType.BreakWinSentence:
+                        {
+                            var breakAction = ExecuteBreakSentence(state, youPos.Value, top.opp);
+                            if (breakAction != null)
+                            {
+                                UnityEngine.Debug.Log($"{LogTag} BreakWin({top.opp.NounWord} IS {top.opp.PropWord}) → {breakAction.Value.Dir}");
+                                DebugState = new AgentDebugState { YouPos = youPos, NavTarget = top.opp.TargetCell };
+                                return new Proposal(AgentId, null, top.score,
+                                    PlanResult.SuccessPlan(new List<Action> { breakAction.Value }, 0, 0));
+                            }
+                            break; // Fall through to config scoring.
+                        }
+                    }
+                }
+
+                BuildDesireMapFromOpportunities(scored);
+            }
+            else
+            {
+                // Legacy: per-agent GOAP.
+                var worldConds = _condExtractor.Extract(state, rules);
+                goapResult = _goapPlanner.Plan(worldConds, _terminalGoal, viableActions);
+                BuildDesireMap(goapResult);
+            }
 
             // 3) Score scanner configs through GOAP lens.
             var scoredConfigs = ScoreConfigs(youPos.Value, rules);
@@ -217,13 +333,13 @@ namespace BabaRGS.AI.RGS
                     return new Proposal(AgentId, null, 0f, fbPlan);
                 }
 
-                var randomMove = GetRandomWalk(state, youPos.Value);
+                var randomMove = GetFallbackMove(state, youPos.Value, rewardDensity);
                 if (randomMove == null)
                 {
                     UnityEngine.Debug.Log($"{LogTag} pos={youPos.Value} | No configs, no fallback — stuck");
                     return new Proposal(AgentId, null, -999f, PlanResult.Fail(0, 0));
                 }
-                UnityEngine.Debug.Log($"{LogTag} pos={youPos.Value} | No configs — fallback RandomWalk | action={randomMove.Value.Dir}");
+                UnityEngine.Debug.Log($"{LogTag} pos={youPos.Value} | No configs — fallback density/random | action={randomMove.Value.Dir}");
                 var idlePlan = PlanResult.SuccessPlan(
                     new List<Action> { randomMove.Value }, expanded: 0, generated: 0);
                 return new Proposal(AgentId, null, -500f, idlePlan);
@@ -254,7 +370,7 @@ namespace BabaRGS.AI.RGS
                 move = TryReachTarget(state, rules, sim, youPos.Value, goapResult);
                 dbg.NavTarget = _lastNavTarget;
                 if (move == null)
-                    move = GetRandomWalk(state, youPos.Value);
+                    move = GetFallbackMove(state, youPos.Value, rewardDensity);
                 if (move == null)
                 {
                     UnityEngine.Debug.Log($"{LogTag} pos={youPos.Value} | config={config.NounWord} IS {config.PropWord} — exec failed, no fallback — stuck");
@@ -262,7 +378,7 @@ namespace BabaRGS.AI.RGS
                     return new Proposal(AgentId, null, -999f, PlanResult.Fail(0, 0));
                 }
 
-                UnityEngine.Debug.Log($"{LogTag} pos={youPos.Value} | config={config.NounWord} IS {config.PropWord} — exec failed | fallback={(_lastNavTarget != null ? $"ReachTarget→{_lastNavTarget}" : "RandomWalk")} | action={move.Value.Dir}");
+                UnityEngine.Debug.Log($"{LogTag} pos={youPos.Value} | config={config.NounWord} IS {config.PropWord} — exec failed | fallback={(_lastNavTarget != null ? $"ReachTarget→{_lastNavTarget}" : "density/random")} | action={move.Value.Dir}");
                 DebugState = dbg;
                 var fallbackPlan = PlanResult.SuccessPlan(
                     new List<Action> { move.Value }, expanded: 0, generated: 0);
@@ -303,6 +419,24 @@ namespace BabaRGS.AI.RGS
                 float urgency = _fieldConfig.PlanStepBaseUrgency
                     * MathF.Pow(_fieldConfig.PlanStepDecay, i);
                 _desireMap[action.Name] = urgency;
+            }
+        }
+
+        private void BuildDesireMapFromOpportunities(
+            IReadOnlyList<(RewardOpportunity opp, float score)> scored)
+        {
+            _desireMap.Clear();
+            for (int i = 0; i < scored.Count; i++)
+            {
+                var (opp, score) = scored[i];
+                if (opp.Type != RewardType.FormSentence && opp.Type != RewardType.ReviveAgent)
+                    continue;
+                if (score <= 0f) continue;
+
+                // Map to the same key format that ScoreConfigs expects.
+                string key = $"FormSentence_{opp.NounWord}_{opp.PropWord}";
+                if (!_desireMap.ContainsKey(key))
+                    _desireMap[key] = score;
             }
         }
 
@@ -906,22 +1040,29 @@ namespace BabaRGS.AI.RGS
 
         private Action? TryReachTarget(
             WorldState state, RuleIndex rules, WorldSimulator sim,
-            CellCoord youPos, GOAPResult goapResult)
+            CellCoord youPos, GOAPResult goapResult, CellCoord? overrideTarget = null)
         {
-            bool hasWin = false;
-            CellCoord winPos = default;
-            foreach (var e in state.Entities)
+            CellCoord winPos;
+            if (overrideTarget.HasValue)
             {
-                if (e.Kind != EntityKind.Object || e.ObjectType == null) continue;
-                if (rules.HasProperty(e.ObjectType.Value, PropertyType.Win))
-                {
-                    hasWin = true;
-                    winPos = e.Pos;
-                    break;
-                }
+                winPos = overrideTarget.Value;
             }
-
-            if (!hasWin) return null;
+            else
+            {
+                bool hasWin = false;
+                winPos = default;
+                foreach (var e in state.Entities)
+                {
+                    if (e.Kind != EntityKind.Object || e.ObjectType == null) continue;
+                    if (rules.HasProperty(e.ObjectType.Value, PropertyType.Win))
+                    {
+                        hasWin = true;
+                        winPos = e.Pos;
+                        break;
+                    }
+                }
+                if (!hasWin) return null;
+            }
 
             _lastNavTarget = winPos;
             int dist = Math.Abs(youPos.X - winPos.X) + Math.Abs(youPos.Y - winPos.Y);
@@ -969,6 +1110,97 @@ namespace BabaRGS.AI.RGS
             return action;
         }
 
+        // ---- Opportunity execution methods ----
+
+        /// <summary>
+        /// Guard a sentence by standing near its IS tile. Returns null when in guard position (idle).
+        /// </summary>
+        private Action? ExecutePreserve(WorldState state, CellCoord youPos, RewardOpportunity opp)
+        {
+            var target = opp.TargetCell;
+            int dist = Math.Abs(youPos.X - target.X) + Math.Abs(youPos.Y - target.Y);
+            if (dist <= 1) return null; // Guard position reached — idle.
+            return _nav.GetMoveTowardWeighted(state, youPos, target, AgentId, _obstacleMap.CostMap, BoundObjectType);
+        }
+
+        /// <summary>
+        /// Body-block a WIN object by standing adjacent to it. Never onto it (triggers win).
+        /// Returns null when in blocking position (idle).
+        /// </summary>
+        private Action? ExecuteBlockWin(WorldState state, CellCoord youPos, RewardOpportunity opp)
+        {
+            var winCell = opp.TargetCell;
+            int dist = Math.Abs(youPos.X - winCell.X) + Math.Abs(youPos.Y - winCell.Y);
+            if (dist <= 1) return null; // Adjacent or on WIN — idle (blocking position).
+
+            // Navigate to the adjacent cell closest to the agent.
+            CellCoord bestAdj = winCell;
+            int bestAdjDist = int.MaxValue;
+            for (int i = 0; i < 4; i++)
+            {
+                int ox = i == 0 ? 1 : i == 1 ? -1 : 0;
+                int oy = i == 2 ? 1 : i == 3 ? -1 : 0;
+                var adj = winCell.Offset(ox, oy);
+                if (!state.Grid.InBounds(adj)) continue;
+                int d = Math.Abs(youPos.X - adj.X) + Math.Abs(youPos.Y - adj.Y);
+                if (d < bestAdjDist) { bestAdjDist = d; bestAdj = adj; }
+            }
+            return _nav.GetMoveTowardWeighted(state, youPos, bestAdj, AgentId, _obstacleMap.CostMap, BoundObjectType);
+        }
+
+        /// <summary>
+        /// Break a WIN sentence by pushing its IS tile perpendicular to the sentence axis.
+        /// </summary>
+        private Action? ExecuteBreakSentence(WorldState state, CellCoord youPos, RewardOpportunity opp)
+        {
+            var isCell = opp.TargetCell;
+            int sentDx = opp.SentenceDx;
+            int sentDy = opp.SentenceDy;
+
+            // Perpendicular directions to the sentence axis.
+            Direction[] perpDirs = sentDx != 0
+                ? new[] { Direction.Up, Direction.Down }
+                : new[] { Direction.Left, Direction.Right };
+
+            Direction bestPushDir = perpDirs[0];
+            CellCoord bestApproach = default;
+            int bestCost = int.MaxValue;
+            bool found = false;
+
+            foreach (var dir in perpDirs)
+            {
+                int ddx = dir == Direction.Right ? 1 : dir == Direction.Left ? -1 : 0;
+                int ddy = dir == Direction.Up ? 1 : dir == Direction.Down ? -1 : 0;
+
+                var pushDest = isCell.Offset(ddx, ddy);
+                if (!state.Grid.InBounds(pushDest)) continue;
+                if (_obstacleMap.CostMap[pushDest.X, pushDest.Y] >= DistanceField.INF) continue;
+
+                var approach = isCell.Offset(-ddx, -ddy);
+                if (!state.Grid.InBounds(approach)) continue;
+
+                int cost = EvalApproachCost(youPos, approach, _obstacleMap.CostMap);
+                if (state.GetOccupants(pushDest).Count > 0) cost += 1000;
+
+                if (cost < bestCost)
+                {
+                    bestCost = cost;
+                    bestPushDir = dir;
+                    bestApproach = approach;
+                    found = true;
+                }
+            }
+
+            if (!found) return null;
+
+            int dist = Math.Abs(youPos.X - bestApproach.X)
+                     + Math.Abs(youPos.Y - bestApproach.Y);
+            if (dist == 0)
+                return new Action(AgentId, bestPushDir, BoundObjectType);
+
+            return NavigateAvoidingTile(state, youPos, bestApproach, isCell);
+        }
+
         // ---- Helpers ----
 
         private void ClearSelfCost(WorldState state, int[,] costMap)
@@ -994,7 +1226,8 @@ namespace BabaRGS.AI.RGS
 
         private CellCoord? FindYouPosition(WorldState state, RuleIndex rules)
         {
-            if (!rules.HasProperty(BoundObjectType, PropertyType.You))
+            var prop = Role == AgentRole.Us ? PropertyType.Us : PropertyType.You;
+            if (!rules.HasProperty(BoundObjectType, prop))
                 return null;
             foreach (var e in state.Entities)
             {
@@ -1013,8 +1246,28 @@ namespace BabaRGS.AI.RGS
                 && e.ObjectType.Value == BoundObjectType;
         }
 
-        private Action? GetRandomWalk(WorldState state, CellCoord youPos)
+        /// <summary>
+        /// Navigate toward reward-dense areas. Falls back to random walk
+        /// if density field is unavailable or has no gradient.
+        /// </summary>
+        private Action? GetFallbackMove(WorldState state, CellCoord youPos, RewardDensityField rewardDensity)
         {
+            // Try density-guided navigation first.
+            if (rewardDensity != null)
+            {
+                var best = rewardDensity.BestNeighbor(youPos, state.Grid);
+                if (best.HasValue)
+                {
+                    int dx = best.Value.X - youPos.X;
+                    int dy = best.Value.Y - youPos.Y;
+                    var dir = dx > 0 ? Direction.Right : dx < 0 ? Direction.Left
+                            : dy > 0 ? Direction.Up : Direction.Down;
+                    UnityEngine.Debug.Log($"{LogTag} Density-guided move toward ({best.Value.X},{best.Value.Y})");
+                    return new Action(AgentId, dir, BoundObjectType);
+                }
+            }
+
+            // Final fallback: random walk.
             var dirs = new[] { Direction.Up, Direction.Down, Direction.Left, Direction.Right };
             for (int i = dirs.Length - 1; i > 0; i--)
             {
@@ -1024,9 +1277,9 @@ namespace BabaRGS.AI.RGS
 
             foreach (var dir in dirs)
             {
-                int dx = dir == Direction.Right ? 1 : dir == Direction.Left ? -1 : 0;
-                int dy = dir == Direction.Up ? 1 : dir == Direction.Down ? -1 : 0;
-                var target = youPos.Offset(dx, dy);
+                int ddx = dir == Direction.Right ? 1 : dir == Direction.Left ? -1 : 0;
+                int ddy = dir == Direction.Up ? 1 : dir == Direction.Down ? -1 : 0;
+                var target = youPos.Offset(ddx, ddy);
                 if (state.Grid.InBounds(target))
                     return new Action(AgentId, dir, BoundObjectType);
             }

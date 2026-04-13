@@ -45,6 +45,7 @@ namespace BabaRGS.Core.State
         Float,
         Hot,
         Melt,
+        Us,
         // Conjunctions
         And
     }

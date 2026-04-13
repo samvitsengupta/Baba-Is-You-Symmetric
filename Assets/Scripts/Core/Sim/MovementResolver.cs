@@ -33,7 +33,8 @@ namespace BabaRGS.Core.Sim
             {
                 if (e.Kind != EntityKind.Object) continue;
                 if (e.ObjectType == null) continue;
-                if (!rules.HasProperty(e.ObjectType.Value, PropertyType.You)) continue;
+                if (!rules.HasProperty(e.ObjectType.Value, PropertyType.You)
+                    && !rules.HasProperty(e.ObjectType.Value, PropertyType.Us)) continue;
                 if (action.BoundObjectType.HasValue && e.ObjectType.Value != action.BoundObjectType.Value) continue;
                 _youEntities.Add(e.Id);
             }
@@ -121,7 +122,8 @@ namespace BabaRGS.Core.Sim
             {
                 var ot = e.ObjectType.Value;
                 return rules.HasProperty(ot, PropertyType.Push)
-                    || rules.HasProperty(ot, PropertyType.You);
+                    || rules.HasProperty(ot, PropertyType.You)
+                    || rules.HasProperty(ot, PropertyType.Us);
             }
 
             return false;

@@ -1,13 +1,14 @@
 // AgentFactory.cs
 // Creates AgentControllers on demand for the dynamic agent pool.
 // Holds all shared dependencies so RGSController can spawn agents
-// whenever a new ObjectType gains the YOU property.
+// whenever a new ObjectType gains the YOU or US property.
 
 using BabaRGS.Core.State;
 using BabaRGS.AI.Fields;
 using BabaRGS.AI.GOAP;
 using BabaRGS.AI.Navigation;
 using BabaRGS.AI.Planning;
+using BabaRGS.AI.Rewards;
 
 namespace BabaRGS.AI.RGS
 {
@@ -23,6 +24,9 @@ namespace BabaRGS.AI.RGS
         private readonly ObstacleMap _obstacleMap;
         private readonly SentenceOpportunityField _opportunityField;
         private readonly FieldConfig _fieldConfig;
+        private readonly OpportunityScorer _oppScorer;
+        private readonly RoundTracker _roundTracker;
+        private readonly RewardWeights _rewardWeights;
         private int _nextId;
 
         public AgentFactory(
@@ -35,7 +39,10 @@ namespace BabaRGS.AI.RGS
             ConfigurationScanner scanner,
             ObstacleMap obstacleMap,
             SentenceOpportunityField opportunityField,
-            FieldConfig fieldConfig)
+            FieldConfig fieldConfig,
+            OpportunityScorer oppScorer,
+            RoundTracker roundTracker,
+            RewardWeights rewardWeights)
         {
             _planner = planner;
             _budget = budget;
@@ -47,12 +54,16 @@ namespace BabaRGS.AI.RGS
             _obstacleMap = obstacleMap;
             _opportunityField = opportunityField;
             _fieldConfig = fieldConfig;
+            _oppScorer = oppScorer;
+            _roundTracker = roundTracker;
+            _rewardWeights = rewardWeights;
         }
 
-        public AgentController Create(ObjectType boundType)
+        public AgentController Create(EntityId tileId, ObjectType boundType, AgentRole role)
         {
             return new AgentController(
                 agentId: _nextId++,
+                youTileId: tileId,
                 boundObjectType: boundType,
                 planner: _planner,
                 budget: _budget,
@@ -63,7 +74,11 @@ namespace BabaRGS.AI.RGS
                 scanner: _scanner,
                 obstacleMap: _obstacleMap,
                 opportunityField: _opportunityField,
-                fieldConfig: _fieldConfig
+                fieldConfig: _fieldConfig,
+                role: role,
+                oppScorer: _oppScorer,
+                roundTracker: _roundTracker,
+                rewardWeights: _rewardWeights
             );
         }
     }

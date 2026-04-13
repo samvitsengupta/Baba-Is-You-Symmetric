@@ -35,6 +35,7 @@ namespace BabaRGS.Core.Rules
             [WordType.Float]  = PropertyType.Float,
             [WordType.Hot]    = PropertyType.Hot,
             [WordType.Melt]   = PropertyType.Melt,
+            [WordType.Us]     = PropertyType.Us,
         };
 
         // Reverse: string name → WordType (for GoalMapper parameter parsing)

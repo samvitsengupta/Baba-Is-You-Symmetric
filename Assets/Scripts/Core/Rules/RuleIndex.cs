@@ -21,6 +21,7 @@ namespace BabaRGS.Core.Rules
         // Convenience caches (often asked).
         private readonly HashSet<ObjectType> _youTypes = new();
         private readonly HashSet<ObjectType> _winTypes = new();
+        private readonly HashSet<ObjectType> _usTypes = new();
 
         private RuleIndex() { }
 
@@ -43,6 +44,7 @@ namespace BabaRGS.Core.Rules
                 // Maintain caches for fast common checks.
                 if (r.Property == PropertyType.You) idx._youTypes.Add(r.Subject);
                 if (r.Property == PropertyType.Win) idx._winTypes.Add(r.Subject);
+                if (r.Property == PropertyType.Us) idx._usTypes.Add(r.Subject);
             }
 
             return idx;
@@ -56,5 +58,6 @@ namespace BabaRGS.Core.Rules
 
         public IReadOnlyCollection<ObjectType> YouTypes => _youTypes;
         public IReadOnlyCollection<ObjectType> WinTypes => _winTypes;
+        public IReadOnlyCollection<ObjectType> UsTypes => _usTypes;
     }
 }

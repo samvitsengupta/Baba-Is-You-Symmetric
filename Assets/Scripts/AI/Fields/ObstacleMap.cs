@@ -64,7 +64,8 @@ namespace BabaRGS.AI.Fields
                 {
                     var ot = e.ObjectType.Value;
 
-                    if (rules.HasProperty(ot, PropertyType.You))
+                    if (rules.HasProperty(ot, PropertyType.You)
+                        || rules.HasProperty(ot, PropertyType.Us))
                     {
                         ElevateCost(e.Pos, _config.NavCostAgent);
                         continue;
@@ -91,6 +92,7 @@ namespace BabaRGS.AI.Fields
                 int cost = propType switch
                 {
                     PropertyType.You => _config.NavCostSentenceYou,
+                    PropertyType.Us  => _config.NavCostSentenceYou,
                     PropertyType.Win => _config.NavCostSentenceWin,
                     _ => _config.NavCostSentenceOther
                 };

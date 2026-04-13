@@ -42,6 +42,7 @@ namespace BabaRGS.Core.Rules
             [WordType.Float]  = WordCategory.Property,
             [WordType.Hot]    = WordCategory.Property,
             [WordType.Melt]   = WordCategory.Property,
+            [WordType.Us]     = WordCategory.Property,
 
             // Conjunctions
             [WordType.And] = WordCategory.Conjunction,
